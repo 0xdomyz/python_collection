@@ -1,5 +1,4 @@
 import xlwings as xw
-from xlwings import func
 
 
 def test_func():
@@ -9,4 +8,3 @@ def test_func():
         sheet["A1"].value = "Bye 2 xlwings!"
     else:
         sheet["A1"].value = "Hello 2 xlwings!"
-
