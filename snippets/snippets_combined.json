@@ -994,6 +994,16 @@
         ],
         "prefix": "sasuni"
     },
+    "sasupload": {
+        "body": [
+            "sas.submitLST(f\"\"\"",
+            "data {${2:'tbl'}} (fastload=yes tpt=yes);",
+            "    set {${3:'sashelp.cars'}};",
+            "run;",
+            "\"\"\", method=\"listonly\")"
+        ],
+        "prefix": "sasupload"
+    },
     "sasvalc": {
         "body": [
             "sas.submitLST(",

@@ -354,6 +354,16 @@
             "print(_shape)",
         ],
     },
+    "sasupload": {
+        "prefix": "sasupload",
+        "body": [
+            "sas.submitLST(f\"\"\"",
+            "data {${2:'tbl'}} (fastload=yes tpt=yes);",
+            "    set {${3:'sashelp.cars'}};",
+            "run;",
+            "\"\"\", method=\"listonly\")"
+        ],
+    },
     "sasread": {
         "prefix": "sasread",
         "body": [
