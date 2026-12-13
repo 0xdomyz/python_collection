@@ -54,5 +54,27 @@
             "df.to_sql(tbl2, eng, if_exists='append', index=False, schema=sch)",
             "eng.run(f\"select count(*) from {tbl}\").iloc[0, 0]",
         ],
+    },
+    "dbxlwrite": {
+        "prefix": "dbxlwrite",
+        "body": [
+            "df2 = xw.sheets.active['${1:A1}'].expand().options(pd.DataFrame).value.reset_index()",
+            "print(f'{df2.shape = }')",
+            "",
+            "${3:tbl} = '${2:schema.table_name}'",
+            "try:",
+            "    eng.run(f'drop table {${3:tbl}}')",
+            "except Exception as e:",
+            "    pass",
+            "qry = f\"\"\"",
+            "create table {${3:tbl}}(",
+            "    col1$4 INT,",
+            "    col2$5 INT",
+            ");",
+            "\"\"\"",
+            "_ = eng.run(qry)",
+            "df2.to_sql(${3:tbl}.split('.')[1], eng, if_exists='append', index=False, schema=${3:tbl}.split('.')[0])",
+            "eng.run(f\"select count(*) from {${3:tbl}}\").iloc[0, 0]",
+        ],
     }
 }
