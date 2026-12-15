@@ -1,75 +1,75 @@
 {
-    "xlsetup": {
-        "prefix": "xlsetup",
+    "xwsetup": {
+        "prefix": "xwsetup",
         "body": [
             "import xlwings as xw",
         ],
     },
-    "xlview": {
-        "prefix": "xlview",
+    "xwview": {
+        "prefix": "xwview",
         "body": [
             "import xlwings as xw",
-            "xw.view($1)",
+            "xw.view(${1:df})",
         ],
     },
-    "xlbook": {
-        "prefix": "xlbook",
+    "xwbook": {
+        "prefix": "xwbook",
         "body": [
             "xw.Book()",
         ],
     },
-    "xlws": {
-        "prefix": "xlws",
+    "xwsht": {
+        "prefix": "xwsht",
         "body": [
             "ws = xw.sheets.active",
             "ws",
         ],
     },
-    "xlwsname": {
-        "prefix": "xlwsname",
+    "xwshtname": {
+        "prefix": "xwshtname",
         "body": [
             "ws = xw.sheets.active",
             "# ws = xw.Book().sheets['Sheet1']",
             "ws.name = '$1'",
         ],
     },
-    "xlread": {
-        "prefix": "xlread",
+    "xwread": {
+        "prefix": "xwread",
         "body": [
             "df2 = xw.sheets.active['${2:A1}'].expand().options(pd.DataFrame).value.reset_index()",
             "df2",
         ],
     },
-    "xlwrt": {
-        "prefix": "xlwrt",
+    "xwwrt": {
+        "prefix": "xwwrt",
         "body": [
             "ws = xw.sheets.active",
             "if ws['${3:A1}'].value is not None:",
             "    ws['${3:A1}'].expand().clear()",
             "ws['${3:A1}'].value = ${1:df}",
-            "ws.tables.add(source=ws['${3:A1}'].expand())",
+            "ws.tables.add(source=ws['${3:A1}'].expand()$4)",
         ],
     },
-    "xlwrt0": {
-        "prefix": "xlwrt0",
+    "xwwrt0": {
+        "prefix": "xwwrt0",
         "body": [
             "ws = xw.books.active.sheets.add('${2:sheetx}')",
             "ws['${3:A1}'].value = ${1:df}",
-            "ws.tables.add(source=ws['${3:A1}'].expand())",
+            "ws.tables.add(source=ws['${3:A1}'].expand()$4)",
         ],
     },
-    "xlwrtset0": {
-        "prefix": "xlwrtset0",
+    "xwset0": {
+        "prefix": "xwset0",
         "body": [
             "ws = xw.books.active.sheets.add('${2:sheetx}')",
             "lines = ${5:qry}.split('\\n')",
             "ws['${3:A6}'].value = [[line or ' '] for line in lines]",
             "ws['${4:B7}'].value = ${1:df}",
-            "ws.tables.add(source=ws['${4:B7}'].expand())",
+            "ws.tables.add(source=ws['${4:B7}'].expand()$6)",
         ],
     },
-    "xlwrtset": {
-        "prefix": "xlwrtset",
+    "xwset": {
+        "prefix": "xwset",
         "body": [
             "ws = xw.sheets.active",
             "lines = ${5:qry}.split('\\n')",
@@ -80,11 +80,11 @@
             "if ws['${4:B7}'].value is not None:",
             "    ws['${4:B7}'].expand().clear()",
             "ws['${4:B7}'].value = ${1:df}",
-            "ws.tables.add(source=ws['${4:B7}'].expand())",
+            "ws.tables.add(source=ws['${4:B7}'].expand()$6)",
         ],
     },
-    "xlq": {
-        "prefix": "xlq",
+    "xwq": {
+        "prefix": "xwq",
         "body": [
             "ws = xw.sheets.active",
             "lines = ${1:qry}.split('\\n')",
@@ -93,8 +93,8 @@
             "ws['${2:A1}'].value = [[line or ' '] for line in lines]",
         ],
     },
-    "xlpivot": {
-        "prefix": "xlpivot",
+    "xwpivot": {
+        "prefix": "xwpivot",
         "body": [
             "ws = xw.sheets.active",
             "pivot_cache = ws.book.api.PivotCaches().Create(",
@@ -116,8 +116,8 @@
             ")",
         ],
     },
-    "xlchart": {
-        "prefix": "xlchart",
+    "xwchart": {
+        "prefix": "xwchart",
         "body": [
             "ws = xw.sheets.active",
             "chart = ws.charts.add(",
@@ -131,8 +131,8 @@
             "chart_com.ChartTitle.Text = '$4'",
         ],
     },
-    "xlslicer": {
-        "prefix": "xlslicer",
+    "xwslicer": {
+        "prefix": "xwslicer",
         "body": [
             "ws = xw.sheets.active",
             "pt_com = ws.api.PivotTables('$1')",
@@ -149,8 +149,8 @@
             "slicer.Left = ${4:200}",
         ],
     },
-    "xlpivdash": {
-        "prefix": "xlpivdash",
+    "xwpivdash": {
+        "prefix": "xwpivdash",
         "body": [
             "wb = xw.Book()",
             "dashboard = PivotDashboard(wb)",
@@ -171,8 +171,8 @@
             ")",
         ],
     },
-    "xlwipe": {
-        "prefix": "xlwipe",
+    "xwclear": {
+        "prefix": "xwclear",
         "body": [
             "ws = xw.sheets.active",
             "pt_com = ws.api.PivotTables('$1')",

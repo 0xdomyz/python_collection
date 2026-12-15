@@ -1192,13 +1192,13 @@
         ],
         "prefix": "writeqry"
     },
-    "xlbook": {
+    "xwbook": {
         "body": [
             "xw.Book()"
         ],
-        "prefix": "xlbook"
+        "prefix": "xwbook"
     },
-    "xlchart": {
+    "xwchart": {
         "body": [
             "ws = xw.sheets.active",
             "chart = ws.charts.add(",
@@ -1211,9 +1211,20 @@
             "chart_com.HasTitle = True",
             "chart_com.ChartTitle.Text = '$4'"
         ],
-        "prefix": "xlchart"
+        "prefix": "xwchart"
     },
-    "xlpivdash": {
+    "xwclear": {
+        "body": [
+            "ws = xw.sheets.active",
+            "pt_com = ws.api.PivotTables('$1')",
+            "pt_com.TableRange2.Clear()",
+            "",
+            "chart.delete()",
+            "sc.Delete()"
+        ],
+        "prefix": "xwclear"
+    },
+    "xwpivdash": {
         "body": [
             "wb = xw.Book()",
             "dashboard = PivotDashboard(wb)",
@@ -1233,9 +1244,9 @@
             "    ],",
             ")"
         ],
-        "prefix": "xlpivdash"
+        "prefix": "xwpivdash"
     },
-    "xlpivot": {
+    "xwpivot": {
         "body": [
             "ws = xw.sheets.active",
             "pivot_cache = ws.book.api.PivotCaches().Create(",
@@ -1256,9 +1267,9 @@
             "    pt.PivotFields('$7'), 'Average $7', -4106 # xlAverage",
             ")"
         ],
-        "prefix": "xlpivot"
+        "prefix": "xwpivot"
     },
-    "xlq": {
+    "xwq": {
         "body": [
             "ws = xw.sheets.active",
             "lines = ${1:qry}.split('\\n')",
@@ -1266,22 +1277,62 @@
             "    ws['${2:A1}'].expand().clear()",
             "ws['${2:A1}'].value = [[line or ' '] for line in lines]"
         ],
-        "prefix": "xlq"
+        "prefix": "xwq"
     },
-    "xlread": {
+    "xwread": {
         "body": [
             "df2 = xw.sheets.active['${2:A1}'].expand().options(pd.DataFrame).value.reset_index()",
             "df2"
         ],
-        "prefix": "xlread"
+        "prefix": "xwread"
     },
-    "xlsetup": {
+    "xwset": {
+        "body": [
+            "ws = xw.sheets.active",
+            "lines = ${5:qry}.split('\\n')",
+            "if ws['${3:A6}'].value is not None:",
+            "    ws['${3:A6}'].expand().clear()",
+            "ws['${3:A6}'].value = [[line or ' '] for line in lines]",
+            "",
+            "if ws['${4:B7}'].value is not None:",
+            "    ws['${4:B7}'].expand().clear()",
+            "ws['${4:B7}'].value = ${1:df}",
+            "ws.tables.add(source=ws['${4:B7}'].expand()$6)"
+        ],
+        "prefix": "xwset"
+    },
+    "xwset0": {
+        "body": [
+            "ws = xw.books.active.sheets.add('${2:sheetx}')",
+            "lines = ${5:qry}.split('\\n')",
+            "ws['${3:A6}'].value = [[line or ' '] for line in lines]",
+            "ws['${4:B7}'].value = ${1:df}",
+            "ws.tables.add(source=ws['${4:B7}'].expand()$6)"
+        ],
+        "prefix": "xwset0"
+    },
+    "xwsetup": {
         "body": [
             "import xlwings as xw"
         ],
-        "prefix": "xlsetup"
+        "prefix": "xwsetup"
     },
-    "xlslicer": {
+    "xwsht": {
+        "body": [
+            "ws = xw.sheets.active",
+            "ws"
+        ],
+        "prefix": "xwsht"
+    },
+    "xwshtname": {
+        "body": [
+            "ws = xw.sheets.active",
+            "# ws = xw.Book().sheets['Sheet1']",
+            "ws.name = '$1'"
+        ],
+        "prefix": "xwshtname"
+    },
+    "xwslicer": {
         "body": [
             "ws = xw.sheets.active",
             "pt_com = ws.api.PivotTables('$1')",
@@ -1297,83 +1348,32 @@
             "slicer.Top = ${3:200}",
             "slicer.Left = ${4:200}"
         ],
-        "prefix": "xlslicer"
+        "prefix": "xwslicer"
     },
-    "xlview": {
+    "xwview": {
         "body": [
             "import xlwings as xw",
-            "xw.view($1)"
+            "xw.view(${1:df})"
         ],
-        "prefix": "xlview"
+        "prefix": "xwview"
     },
-    "xlwipe": {
-        "body": [
-            "ws = xw.sheets.active",
-            "pt_com = ws.api.PivotTables('$1')",
-            "pt_com.TableRange2.Clear()",
-            "",
-            "chart.delete()",
-            "sc.Delete()"
-        ],
-        "prefix": "xlwipe"
-    },
-    "xlwrt": {
+    "xwwrt": {
         "body": [
             "ws = xw.sheets.active",
             "if ws['${3:A1}'].value is not None:",
             "    ws['${3:A1}'].expand().clear()",
             "ws['${3:A1}'].value = ${1:df}",
-            "ws.tables.add(source=ws['${3:A1}'].expand())"
+            "ws.tables.add(source=ws['${3:A1}'].expand()$4)"
         ],
-        "prefix": "xlwrt"
+        "prefix": "xwwrt"
     },
-    "xlwrt0": {
+    "xwwrt0": {
         "body": [
             "ws = xw.books.active.sheets.add('${2:sheetx}')",
             "ws['${3:A1}'].value = ${1:df}",
-            "ws.tables.add(source=ws['${3:A1}'].expand())"
+            "ws.tables.add(source=ws['${3:A1}'].expand()$4)"
         ],
-        "prefix": "xlwrt0"
-    },
-    "xlwrtset": {
-        "body": [
-            "ws = xw.sheets.active",
-            "lines = ${5:qry}.split('\\n')",
-            "if ws['${3:A6}'].value is not None:",
-            "    ws['${3:A6}'].expand().clear()",
-            "ws['${3:A6}'].value = [[line or ' '] for line in lines]",
-            "",
-            "if ws['${4:B7}'].value is not None:",
-            "    ws['${4:B7}'].expand().clear()",
-            "ws['${4:B7}'].value = ${1:df}",
-            "ws.tables.add(source=ws['${4:B7}'].expand())"
-        ],
-        "prefix": "xlwrtset"
-    },
-    "xlwrtset0": {
-        "body": [
-            "ws = xw.books.active.sheets.add('${2:sheetx}')",
-            "lines = ${5:qry}.split('\\n')",
-            "ws['${3:A6}'].value = [[line or ' '] for line in lines]",
-            "ws['${4:B7}'].value = ${1:df}",
-            "ws.tables.add(source=ws['${4:B7}'].expand())"
-        ],
-        "prefix": "xlwrtset0"
-    },
-    "xlws": {
-        "body": [
-            "ws = xw.sheets.active",
-            "ws"
-        ],
-        "prefix": "xlws"
-    },
-    "xlwsname": {
-        "body": [
-            "ws = xw.sheets.active",
-            "# ws = xw.Book().sheets['Sheet1']",
-            "ws.name = '$1'"
-        ],
-        "prefix": "xlwsname"
+        "prefix": "xwwrt0"
     },
     "yfdl": {
         "body": [
