@@ -32,7 +32,8 @@ def run(
 
 sa.engine.Engine.run = run
 
-connection_string = f"teradatasql://{'dbc'}:{'dbc'}@{'192.168.195.128:1025'}"
+# connection_string = f"teradatasql://{'dbc'}:{'dbc'}@{'192.168.195.128:1025'}"
+connection_string = f"teradatasql://{os.environ['TERADATA_USER']}:{os.environ['TERADATA_PASSWORD']}@{os.environ['TERADATA_HOST']}"
 eng = sa.create_engine(connection_string)
 eng.run(f"select * from dbc.dbcinfo where infokey = 'Version'")
 # %%
@@ -134,3 +135,20 @@ from x
 """
 df = eng.run(qry)
 df
+
+# %%
+df = eng.run(f"""
+    select 
+        a.*,
+        case when MOD(flags / 1, 2) <> 0 then 1 else 0 end as survived_flag,
+        case when MOD(flags / 2, 2) <> 0 then 1 else 0 end as adult_male_flag,
+        case when MOD(flags / 4, 2) <> 0 then 1 else 0 end as male_flag,
+        case when MOD(flags / 8, 2) <> 0 then 1 else 0 end as minor_flag
+    from {tbl_out} a
+""")
+df
+
+# %%
+import xlwings as xw
+
+xw.view(df)
