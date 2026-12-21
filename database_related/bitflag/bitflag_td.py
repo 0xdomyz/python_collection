@@ -87,32 +87,32 @@ create multiset table {tbl_out} as (
         adult_male,
         sex,
         age,
-        cast(
-              (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**0 as bigint)
-            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**1 as bigint)
-            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**2 as bigint)
-            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**3 as bigint)
-            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**4 as bigint)
-            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**5 as bigint)
-            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**6 as bigint)
-            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**7 as bigint)
-            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**8 as bigint)
-            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**9 as bigint)
-            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**10 as bigint)
-            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**11 as bigint)
-            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**12 as bigint)
-            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**13 as bigint)
-            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**14 as bigint)
-            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**15 as bigint)
-            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**16 as bigint)
-            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**17 as bigint)
-            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**18 as bigint)
-            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**19 as bigint)
+        (
+              cast(CASE WHEN age < 15 THEN 2**0 ELSE 0 END as bigint)
+            + cast(CASE WHEN age < 15 THEN 2**1 ELSE 0 END as bigint)
+            + cast(CASE WHEN age < 15 THEN 2**2 ELSE 0 END as bigint)
+            + cast(CASE WHEN age < 15 THEN 2**3 ELSE 0 END as bigint)
+            + cast(CASE WHEN age < 15 THEN 2**4 ELSE 0 END as bigint)
+            + cast(CASE WHEN age < 15 THEN 2**5 ELSE 0 END as bigint)
+            + cast(CASE WHEN age < 15 THEN 2**6 ELSE 0 END as bigint)
+            + cast(CASE WHEN age < 15 THEN 2**7 ELSE 0 END as bigint)
+            + cast(CASE WHEN age < 15 THEN 2**8 ELSE 0 END as bigint)
+            + cast(CASE WHEN age < 15 THEN 2**9 ELSE 0 END as bigint)
+            + cast(CASE WHEN age < 15 THEN 2**10 ELSE 0 END as bigint)
+            + cast(CASE WHEN age < 15 THEN 2**11 ELSE 0 END as bigint)
+            + cast(CASE WHEN age < 15 THEN 2**12 ELSE 0 END as bigint)
+            + cast(CASE WHEN age < 15 THEN 2**13 ELSE 0 END as bigint)
+            + cast(CASE WHEN age < 15 THEN 2**14 ELSE 0 END as bigint)
+            + cast(CASE WHEN age < 15 THEN 2**15 ELSE 0 END as bigint)
+            + cast(CASE WHEN age < 15 THEN 2**16 ELSE 0 END as bigint)
+            + cast(CASE WHEN age < 15 THEN 2**17 ELSE 0 END as bigint)
+            + cast(CASE WHEN age < 15 THEN 2**18 ELSE 0 END as bigint)
+            + cast(CASE WHEN age < 15 THEN 2**19 ELSE 0 END as bigint)
 
-            + (CASE WHEN survived = 1 THEN 1 ELSE 0 END) * cast(2**30 as bigint)
-            + (CASE WHEN COALESCE(adult_male, 0) <> 0 THEN 1 ELSE 0 END) * cast(2**31 as bigint)
-            + (CASE WHEN sex = 'male' THEN 1 ELSE 0 END) * cast(2**32 as bigint)
-        as bigint) AS flags
+            + cast(CASE WHEN survived = 1 THEN 2**30 ELSE 0 END as bigint)
+            + cast(CASE WHEN COALESCE(adult_male, 0) <> 0 THEN 2**31 ELSE 0 END as bigint)
+            + cast(CASE WHEN sex = 'male' THEN 2**32 ELSE 0 END as bigint)
+        ) AS flags
     FROM {tbl_in}
 ) with data;
 """
