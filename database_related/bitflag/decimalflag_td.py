@@ -87,11 +87,11 @@ create multiset table {tbl_out} as (
         adult_male,
         sex,
         age,
-        (
-            (CASE WHEN survived = 1 THEN 1 ELSE 0 END) * 1
-            + (CASE WHEN COALESCE(adult_male, 0) <> 0 THEN 1 ELSE 0 END) * 10
-            + (CASE WHEN sex = 'male' THEN 1 ELSE 0 END) * 100
-        ) AS flags
+        cast(
+            (CASE WHEN survived = 1 THEN 1 ELSE 0 END) * cast(10**0 + 0.01 as integer)
+            + (CASE WHEN COALESCE(adult_male, 0) <> 0 THEN 1 ELSE 0 END) * cast(10**1 + 0.01 as integer)
+            + (CASE WHEN sex = 'male' THEN 1 ELSE 0 END) * cast(10**2 + 0.01 as integer)
+        as bigint) AS flags
     FROM {tbl_in}
 ) with data;
 """
@@ -102,17 +102,25 @@ print(_)
 
 # %%
 qry = f"""
+select top 20 *
+from {tbl_analysis}
+"""
+df = eng.run(qry)
+df
+
+# %%
+qry = f"""
 update {tbl_out}
-set flags = flags - 1000
-where MOD(flags / 1000, 10) <> 0
+set flags = flags - cast(10**3 as integer)
+where MOD(flags / cast(10**3 as integer), 10) <> 0
 """
 _ = eng.run(qry)
 
 qry = f"""
 update a
 from {tbl_out} a, {tbl_out} b
-set flags = b.flags + 1000
-where b.age < 30 and MOD(a.flags / 1000, 10) = 0 and a.id = b.id
+set flags = b.flags + cast(10**3 as integer)
+where b.age < 30 and MOD(a.flags / cast(10**3 as integer), 10) = 0 and a.id = b.id
 """
 _ = eng.run(qry)
 
@@ -126,13 +134,13 @@ qry = f"""
 create table {tbl_analysis} as (
     SELECT
         y.*,
-        case when MOD(flags / 1, 10) <> 0 then 1 else 0 end as survived_flag,
-        case when MOD(flags / 10, 10) <> 0 then 1 else 0 end as adult_male_flag,
-        case when MOD(flags / 100, 10) <> 0 then 1 else 0 end as male_flag,
-        case when MOD(flags / 1000, 10) <> 0 then 1 else 0 end as minor_flag,
+        case when MOD(flags / cast(10**0 as integer), 10) <> 0 then 1 else 0 end as survived_flag,
+        case when MOD(flags / cast(10**1 as integer), 10) <> 0 then 1 else 0 end as adult_male_flag,
+        case when MOD(flags / cast(10**2 as integer), 10) <> 0 then 1 else 0 end as male_flag,
+        case when MOD(flags / cast(10**3 as integer), 10) <> 0 then 1 else 0 end as minor_flag,
 
-        case when MOD(flags / 10, 10) <> 0 and MOD(flags / 1000, 10) <> 0 then 1 else 0 end as comb_flag_v1,
-        case when MOD(flags / 10, 10) * MOD(flags / 1000, 10) <> 0 then 1 else 0 end as comb_flag_v2
+        case when MOD(flags / cast(10**1 as integer), 10) <> 0 and MOD(flags / cast(10**3 as integer), 10) <> 0 then 1 else 0 end as comb_flag_v1,
+        case when MOD(flags / cast(10**1 as integer), 10) * MOD(flags / cast(10**3 as integer), 10) <> 0 then 1 else 0 end as comb_flag_v2
     FROM {tbl_out} y
 ) with data;
 """
