@@ -72,6 +72,7 @@ eng.run(f"select count(*) from {tbl}").iloc[0, 0]
 # %%
 tbl_in = "db1.titanic"
 tbl_out = "db1.titanic_flagged"
+tbl_analysis = "db1.titanic_analysis"
 
 try:
     eng.run(f"drop table {tbl_out}")
@@ -86,11 +87,32 @@ create multiset table {tbl_out} as (
         adult_male,
         sex,
         age,
-        (
-            (CASE WHEN survived = 1 THEN 1 ELSE 0 END) * 1
-            + (CASE WHEN COALESCE(adult_male, 0) <> 0 THEN 1 ELSE 0 END) * 2
-            + (CASE WHEN sex = 'male' THEN 1 ELSE 0 END) * 4
-        ) AS flags
+        cast(
+              (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**0 as bigint)
+            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**1 as bigint)
+            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**2 as bigint)
+            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**3 as bigint)
+            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**4 as bigint)
+            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**5 as bigint)
+            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**6 as bigint)
+            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**7 as bigint)
+            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**8 as bigint)
+            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**9 as bigint)
+            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**10 as bigint)
+            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**11 as bigint)
+            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**12 as bigint)
+            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**13 as bigint)
+            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**14 as bigint)
+            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**15 as bigint)
+            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**16 as bigint)
+            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**17 as bigint)
+            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**18 as bigint)
+            + (CASE WHEN age < 15 THEN 1 ELSE 0 END) * cast(2**19 as bigint)
+
+            + (CASE WHEN survived = 1 THEN 1 ELSE 0 END) * cast(2**30 as bigint)
+            + (CASE WHEN COALESCE(adult_male, 0) <> 0 THEN 1 ELSE 0 END) * cast(2**31 as bigint)
+            + (CASE WHEN sex = 'male' THEN 1 ELSE 0 END) * cast(2**32 as bigint)
+        as bigint) AS flags
     FROM {tbl_in}
 ) with data;
 """
@@ -100,51 +122,122 @@ _ = eng.run(f"select count(*) from {tbl_out}").iloc[0, 0]
 print(_)
 
 # %%
-qry = f"""
-update {tbl_out}
-set flags = flags - 8
-where MOD(flags / 8, 2) <> 0
-"""
-_ = eng.run(qry)
+df = eng.run(f"select top 20 * from {tbl_out}")
+df
 
+# %%
 qry = f"""
-update {tbl_out}
-set flags = flags + 8
-where age < 15 and MOD(flags / 8, 2) = 0
+update a
+from {tbl_out} a, {tbl_out} b
+set flags = case
+    when b.age < 15 then bitor(a.flags, cast(2**33 as bigint))
+    else bitand(a.flags, bitnot(cast(2**33 as bigint)))
+end
+where a.id = b.id
 """
 _ = eng.run(qry)
 
 # %%
+try:
+    eng.run(f"drop table {tbl_analysis}")
+except Exception:
+    pass
+
 qry = f"""
+create multiset table {tbl_analysis} as (
 with x as (
     SELECT
         y.*,
-        case when MOD(flags / 1, 2) <> 0 then 1 else 0 end as survived_flag,
-        case when MOD(flags / 2, 2) <> 0 then 1 else 0 end as adult_male_flag,
-        case when MOD(flags / 4, 2) <> 0 then 1 else 0 end as male_flag,
-        case when MOD(flags / 8, 2) <> 0 then 1 else 0 end as minor_flag
+        case when bitand(flags, cast(2**0 as bigint)) <> 0 then 1 else 0 end as flag_0,
+        case when bitand(flags, cast(2**1 as bigint)) <> 0 then 1 else 0 end as flag_1,
+        case when bitand(flags, cast(2**2 as bigint)) <> 0 then 1 else 0 end as flag_2,
+        case when bitand(flags, cast(2**3 as bigint)) <> 0 then 1 else 0 end as flag_3,
+        case when bitand(flags, cast(2**4 as bigint)) <> 0 then 1 else 0 end as flag_4,
+        case when bitand(flags, cast(2**5 as bigint)) <> 0 then 1 else 0 end as flag_5,
+        case when bitand(flags, cast(2**6 as bigint)) <> 0 then 1 else 0 end as flag_6,
+        case when bitand(flags, cast(2**7 as bigint)) <> 0 then 1 else 0 end as flag_7,
+        case when bitand(flags, cast(2**8 as bigint)) <> 0 then 1 else 0 end as flag_8,
+        case when bitand(flags, cast(2**9 as bigint)) <> 0 then 1 else 0 end as flag_9,
+        case when bitand(flags, cast(2**10 as bigint)) <> 0 then 1 else 0 end as flag_10,
+        case when bitand(flags, cast(2**11 as bigint)) <> 0 then 1 else 0 end as flag_11,
+        case when bitand(flags, cast(2**12 as bigint)) <> 0 then 1 else 0 end as flag_12,
+        case when bitand(flags, cast(2**13 as bigint)) <> 0 then 1 else 0 end as flag_13,
+        case when bitand(flags, cast(2**14 as bigint)) <> 0 then 1 else 0 end as flag_14,
+        case when bitand(flags, cast(2**15 as bigint)) <> 0 then 1 else 0 end as flag_15,
+        case when bitand(flags, cast(2**16 as bigint)) <> 0 then 1 else 0 end as flag_16,
+        case when bitand(flags, cast(2**17 as bigint)) <> 0 then 1 else 0 end as flag_17,
+        case when bitand(flags, cast(2**18 as bigint)) <> 0 then 1 else 0 end as flag_18,
+        case when bitand(flags, cast(2**19 as bigint)) <> 0 then 1 else 0 end as flag_19,
+        
+        case when bitand(flags, cast(2**30 as bigint)) <> 0 then 1 else 0 end as survived_flag,
+        case when bitand(flags, cast(2**31 as bigint)) <> 0 then 1 else 0 end as adult_male_flag,
+        case when bitand(flags, cast(2**32 as bigint)) <> 0 then 1 else 0 end as male_flag,
+        case when bitand(flags, cast(2**33 as bigint)) <> 0 then 1 else 0 end as minor_flag,
+
+        case when 
+            bitand(flags, cast(2**30 as bigint)) <> 0 and
+            bitand(flags, cast(2**33 as bigint)) <> 0
+            then 1 else 0 end as comb_v1,
+        case when
+            bitand(flags, cast(2**30 + 2**33 as bigint)) <> 0
+            then 1 else 0 end as comb_v2
     FROM {tbl_out} y
 )
-select
-    count(*) as total_rows,
-    sum(case when survived - survived_flag <> 0 then 1 else 0 end) as survived_mismatch,
-    sum(case when adult_male - adult_male_flag <> 0 then 1 else 0 end) as adult_male_mismatch,
-    sum(case when (case when sex = 'male' then 1 else 0 end) - male_flag <> 0 then 1 else 0 end) as male_mismatch,
-    sum(case when (case when age < 15 then 1 else 0 end) - minor_flag <> 0 then 1 else 0 end) as minor_mismatch
-from x
+select * from x
+) with data;
 """
 df = eng.run(qry)
 df
 
 # %%
+qry = f"""
+select
+    count(*) as total_rows,
+
+    sum(case when (case when age < 15 then 1 else 0 end) - flag_0 <> 0 then 1 else 0 end) as flag_0_mismatch,
+    sum(case when (case when age < 15 then 1 else 0 end) - flag_1 <> 0 then 1 else 0 end) as flag_1_mismatch,
+    sum(case when (case when age < 15 then 1 else 0 end) - flag_2 <> 0 then 1 else 0 end) as flag_2_mismatch,
+    sum(case when (case when age < 15 then 1 else 0 end) - flag_3 <> 0 then 1 else 0 end) as flag_3_mismatch,
+    sum(case when (case when age < 15 then 1 else 0 end) - flag_4 <> 0 then 1 else 0 end) as flag_4_mismatch,
+    sum(case when (case when age < 15 then 1 else 0 end) - flag_5 <> 0 then 1 else 0 end) as flag_5_mismatch,
+    sum(case when (case when age < 15 then 1 else 0 end) - flag_6 <> 0 then 1 else 0 end) as flag_6_mismatch,
+    sum(case when (case when age < 15 then 1 else 0 end) - flag_7 <> 0 then 1 else 0 end) as flag_7_mismatch,
+    sum(case when (case when age < 15 then 1 else 0 end) - flag_8 <> 0 then 1 else 0 end) as flag_8_mismatch,
+    sum(case when (case when age < 15 then 1 else 0 end) - flag_9 <> 0 then 1 else 0 end) as flag_9_mismatch,
+    sum(case when (case when age < 15 then 1 else 0 end) - flag_10 <> 0 then 1 else 0 end) as flag_10_mismatch,
+    sum(case when (case when age < 15 then 1 else 0 end) - flag_11 <> 0 then 1 else 0 end) as flag_11_mismatch,
+    sum(case when (case when age < 15 then 1 else 0 end) - flag_12 <> 0 then 1 else 0 end) as flag_12_mismatch,
+    sum(case when (case when age < 15 then 1 else 0 end) - flag_13 <> 0 then 1 else 0 end) as flag_13_mismatch,
+    sum(case when (case when age < 15 then 1 else 0 end) - flag_14 <> 0 then 1 else 0 end) as flag_14_mismatch,
+    sum(case when (case when age < 15 then 1 else 0 end) - flag_15 <> 0 then 1 else 0 end) as flag_15_mismatch,
+    sum(case when (case when age < 15 then 1 else 0 end) - flag_16 <> 0 then 1 else 0 end) as flag_16_mismatch,
+    sum(case when (case when age < 15 then 1 else 0 end) - flag_17 <> 0 then 1 else 0 end) as flag_17_mismatch,
+    sum(case when (case when age < 15 then 1 else 0 end) - flag_18 <> 0 then 1 else 0 end) as flag_18_mismatch,
+    sum(case when (case when age < 15 then 1 else 0 end) - flag_19 <> 0 then 1 else 0 end) as flag_19_mismatch,
+
+    sum(case when survived - survived_flag <> 0 then 1 else 0 end) as survived_mismatch,
+    sum(case when adult_male - adult_male_flag <> 0 then 1 else 0 end) as adult_male_mismatch,
+    sum(case when (case when sex = 'male' then 1 else 0 end) - male_flag <> 0 then 1 else 0 end) as male_mismatch,
+    sum(case when (case when age < 15 then 1 else 0 end) - minor_flag <> 0 then 1 else 0 end) as minor_mismatch,
+
+    sum(
+        case when survived = 1 and age < 15 then 1 else 0 end
+        - comb_v1
+    ) as comb_v1_mismatch,
+    sum(
+        case when survived = 1 or age < 15 then 1 else 0 end
+        - comb_v2
+    ) as comb_v2_mismatch
+from {tbl_analysis}
+"""
+df = eng.run(qry)
+df.T
+
+# %%
 df = eng.run(f"""
     select 
-        a.*,
-        case when MOD(flags / 1, 2) <> 0 then 1 else 0 end as survived_flag,
-        case when MOD(flags / 2, 2) <> 0 then 1 else 0 end as adult_male_flag,
-        case when MOD(flags / 4, 2) <> 0 then 1 else 0 end as male_flag,
-        case when MOD(flags / 8, 2) <> 0 then 1 else 0 end as minor_flag
-    from {tbl_out} a
+        a.*
+    from {tbl_analysis} a
 """)
 df
 
